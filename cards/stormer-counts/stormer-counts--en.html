@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smooth twins: pair model vs data</title>
+<style>
+:root {
+  color-scheme: light;
+  --surface: #fcfcfb; --surface-2: #f3f2ef; --text: #0b0b0b; --text-2: #52514e; --muted: #8a8984;
+  --grid: #e4e3df; --axis: #b9b8b2;
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --band: rgba(42,120,214,0.14); --band2: rgba(235,104,52,0.13);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --surface: #1a1a19; --surface-2: #232321; --text: #f0efec; --text-2: #c3c2b7; --muted: #8f8e88;
+    --grid: #2f2f2d; --axis: #4a4a47;
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --band: rgba(57,135,229,0.20); --band2: rgba(217,89,38,0.20);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --surface: #1a1a19; --surface-2: #232321; --text: #f0efec; --text-2: #c3c2b7; --muted: #8f8e88;
+  --grid: #2f2f2d; --axis: #4a4a47;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --band: rgba(57,135,229,0.20); --band2: rgba(217,89,38,0.20);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--surface); color: var(--text); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 980px; margin: 0 auto; padding: 24px 16px 48px; }
+h1 { font-size: 1.5rem; margin: 0 0 6px; }
+h2 { font-size: 1.1rem; margin: 32px 0 4px; }
+p { margin: 6px 0; color: var(--text-2); max-width: 75ch; }
+.lede { color: var(--text); }
+.chart { position: relative; margin-top: 8px; }
+svg { display: block; width: 100%; height: auto; overflow: visible; }
+.gridline { stroke: var(--grid); stroke-width: 1; }
+.axis { stroke: var(--axis); stroke-width: 1; }
+.tick { fill: var(--text-2); font-size: 11px; }
+.alabel { fill: var(--text-2); font-size: 12px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--text-2); margin: 6px 0 0; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+.sw.dot { width: 9px; height: 9px; border-radius: 50%; }
+.sw.box { width: 14px; height: 10px; border-radius: 2px; }
+.tip { position: absolute; pointer-events: none; background: var(--surface-2); color: var(--text); border: 1px solid var(--axis);
+  border-radius: 6px; padding: 6px 8px; font-size: 12px; line-height: 1.4; white-space: nowrap; display: none; z-index: 2; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 8px 0 0; font-size: 13px; color: var(--text-2); }
+input[type=range] { width: min(320px, 60vw); }
+.note { font-size: 12px; color: var(--muted); }
+details { margin-top: 8px; font-size: 13px; color: var(--text-2); }
+table { border-collapse: collapse; font-size: 12px; margin-top: 6px; }
+td, th { padding: 2px 8px; text-align: right; border-bottom: 1px solid var(--grid); }
+.tablewrap { overflow-x: auto; max-width: 100%; }
+</style>
+</head>
+<body>
+<main>
+<h1>Smooth twins and Størmer's problem: the pair model against data</h1>
+<p class="lede">N(B) counts the pairs x, x + 1 whose prime factors are all at most B (Størmer's problem). The pair model gives each prime q ≤ B a local factor for the two neighbours and evaluates the resulting density exactly on a grid, with no fitted parameters. These panels compare it with the complete lists (OEIS A002071, unconditional: terms n = 22-36 computed in 2026, partly in an unrefereed preprint; and the 199-smooth list of Mulder, Sterner and van Woerden, complete under their Conjecture 7.1).</p>
+<p class="note">Data: the files under MDs/40-agents/lab in this card (stormer-increments, stormer-tail-grid, stormer-counts, stormer-counts-grid-predictions, stormer-largest-known); see <a href="card.md">card.md</a> for the claims, caveats and how to reproduce them. Produced with AI agents in a private research notebook; not peer reviewed.</p>
+<h2>1. How many smooth twins: N(B)</h2>
+<p>Dots are counts from complete lists, the line is the pair model on a grid, the dashed line the older saddle-point version (S_pair). Right of B = 199 there are no complete lists: the triangles are the published counts of twins found so far (table 2 of arXiv 2509.17699), which are lower bounds.</p>
+<div class="chart" id="c1"></div>
+<div class="legend" id="l1"></div>
+<div class="chart" id="c1r"></div>
+<details><summary>Table: N(B) data and model</summary><div class="tablewrap" id="t1"></div></details>
+
+<h2>2. What each new prime adds: N(p<sub>k</sub>) − N(p<sub>k−1</sub>) by size</h2>
+<p>Twins that become smooth when the prime p<sub>k</sub> is allowed, split by log<sub>2</sub> x. Dots are the list (with ±√N), bars the model. 60 of 63 cells lie within 2 Poisson standard deviations (mean z² = 1.04).</p>
+<div class="controls"><label for="k2">k (B = p<sub>k</sub>)</label><input id="k2" type="range" min="26" max="46" value="46"><span id="k2v"></span></div>
+<div class="chart" id="c2"></div>
+<div class="legend" id="l2"></div>
+
+<h2>3. The far tail: twins above the level X<sub>m</sub> where the model expects m</h2>
+<p>For each B the model gives levels X<sub>m</sub> with m expected twins above. The ratio found / m should scatter around 1 inside the Poisson band. On the 199-smooth list, pooled over B, the largest few dozen twins sit about 1.2-1.6 times above the model (p ≈ 0.002 for the pooled ratio; single lists vary); the counts are nested across B, so the k values are strongly dependent.</p>
+<div class="controls"><label for="k3">k (B = p<sub>k</sub>)</label><input id="k3" type="range" min="25" max="46" value="35"><span id="k3v"></span></div>
+<div class="chart" id="c3"></div>
+<div class="legend" id="l3"></div>
+
+<h2>4. The largest twin L(B)</h2>
+<p>Band: 5-95 % range of log<sub>2</sub> L(B) in the model, line: median. Filled dots: largest twin on the complete lists. Open dots: largest known twin for B = 211-541 (running maximum over the published records, Zenodo 18234089, a lower bound). For the new data the per-prime statistic U (the model probability that the largest new twin at that B lies at least this high; uniform if the model is right) had mean <span id="mu"></span> against 0.5 expected. That rules out an excess as strong as at the three largest twins of the lists (about 1.6 times, mean 0.616), but the new data fit the model and a pooled excess of about 1.3 times (mean 0.565) equally well.</p>
+<div class="chart" id="c4"></div>
+<div class="legend" id="l4"></div>
+<div class="tip" id="tip"></div>
+</main>
+<script>
+const D = {"counts":[{"k":20,"oeis":4839,"B":71},{"k":21,"oeis":6040,"B":73},{"k":22,"oeis":7441,"B":79},{"k":23,"oeis":9179,"B":83},{"k":24,"oeis":11134,"B":89},{"k":25,"oeis":13374,"list":13374,"pair":13399.1,"B":97,"grid":13356.1},{"k":26,"oeis":16167,"list":16167,"pair":16171.9,"B":101,"grid":16111.1},{"k":27,"oeis":19507,"list":19507,"pair":19486.1,"B":103,"grid":19401.3},{"k":28,"oeis":23367,"list":23367,"pair":23336.5,"B":107,"grid":23219.8},{"k":29,"oeis":27949,"list":27949,"pair":27903.5,"B":109,"grid":27744.3},{"k":30,"oeis":33233,"list":33233,"pair":33298.0,"B":113,"grid":33083.2},{"k":31,"oeis":39283,"list":39283,"pair":39371.1,"B":127,"grid":39087.9},{"k":32,"oeis":46166,"list":46166,"pair":46356.6,"B":131,"grid":45987.0},{"k":33,"oeis":54150,"list":54150,"pair":54397.6,"B":137,"grid":53920.6},{"k":34,"oeis":63428,"list":63428,"pair":63776.3,"B":139,"grid":63165.7},{"k":35,"oeis":74007,"list":74007,"pair":74415.8,"B":149,"grid":73644.2},{"k":36,"oeis":86125,"list":86125,"pair":86620.1,"B":151,"grid":85650.3},{"k":37,"list":100082,"pair":100629.5,"B":157,"grid":99421.7},{"k":38,"list":115805,"pair":116638.4,"B":163,"grid":115147.1},{"k":39,"list":133944,"pair":135009.2,"B":167,"grid":133179.7},{"k":40,"list":154330,"pair":155795.6,"B":173,"grid":153566.3},{"k":41,"list":177421,"pair":179344.1,"B":179,"grid":176643.1},{"k":42,"list":203906,"pair":206404.6,"B":181,"grid":203147.7},{"k":43,"list":233556,"pair":236650.8,"B":191,"grid":232750.5},{"k":44,"list":267266,"pair":271210.8,"B":193,"grid":266559.3},{"k":45,"list":305263,"pair":310342.3,"B":197,"grid":304817.0},{"k":46,"list":348865,"pair":354985.5,"B":199,"grid":348442.5},{"k":47,"pair":404432.0,"B":211,"grid":396732.2},{"k":48,"pair":459108.9,"B":223,"grid":450102.6},{"k":49,"pair":520580.5,"B":227,"grid":510080.1},{"k":50,"pair":590078.6,"B":229,"grid":577865.2},{"k":51,"pair":668136.8,"B":233,"grid":653968.5},{"k":52,"pair":755348.5,"B":239,"grid":738964.6},{"k":53,"pair":853544.1,"B":241,"grid":834636.5},{"k":54,"pair":962260.1,"B":251,"grid":940526.7},{"k":55,"pair":1083185.5,"B":257,"grid":1058272.9},{"k":56,"pair":1217801.3,"B":263,"grid":1189316.6},{"k":57,"pair":1367380.2,"B":269,"grid":1334893.1},{"k":58,"pair":1534683.5,"B":271,"grid":1497684.7},{"k":59,"pair":1720435.1,"B":277,"grid":1678394.9},{"k":60,"pair":1927061.7,"B":281,"grid":1879377.4},{"k":61,"pair":2157782.1,"B":283,"grid":2103763.9},{"k":62,"pair":2411356.9,"B":293,"grid":2350336.5},{"k":63,"pair":2687754.1,"B":307,"grid":2619059.5},{"k":64,"pair":2993850.4,"B":311,"grid":2916625.7},{"k":65,"pair":3333830.5,"B":313,"grid":3247106.3},{"k":66,"pair":3709949.8,"B":317,"grid":3612682.1},{"k":67,"pair":4119028.7,"B":331,"grid":4010261.6},{"k":68,"pair":4568822.9,"B":337,"grid":4447377.9},{"k":69,"pair":5060583.4,"B":347,"grid":4925259.2},{"k":70,"pair":5603567.7,"B":349,"grid":5452900.3},{"k":71,"pair":6201440.1,"B":353,"grid":6033870.6},{"k":72,"pair":6857464.7,"B":359,"grid":6671331.6},{"k":73,"pair":7574501.7,"B":367,"grid":7368074.4},{"k":74,"pair":8359716.1,"B":373,"grid":8131063.2},{"k":75,"pair":9219385.7,"B":379,"grid":8966387.2},{"k":76,"pair":10162582.3,"B":383,"grid":9882892.9},{"k":77,"pair":11193820.1,"B":389,"grid":10884967.3},{"k":78,"pair":12317842.9,"B":397,"grid":11977226.0},{"k":79,"pair":13548716.4,"B":401,"grid":13173360.1},{"k":80,"pair":14888784.7,"B":409,"grid":14475653.2},{"k":81,"pair":16342867.6,"B":419,"grid":15888779.0},{"k":82,"pair":17935371.9,"B":421,"grid":17436493.8},{"k":83,"pair":19661830.5,"B":431,"grid":19114524.1},{"k":84,"pair":21550653.6,"B":433,"grid":20950467.6},{"k":85,"pair":23606508.5,"B":439,"grid":22948851.4},{"k":86,"pair":25848353.3,"B":443,"grid":25128143.0},{"k":87,"pair":28286313.3,"B":449,"grid":27498292.3},{"k":88,"pair":30930143.1,"B":457,"grid":30068690.3},{"k":89,"pair":33808442.1,"B":461,"grid":32867196.0},{"k":90,"pair":36948257.0,"B":463,"grid":35920148.7},{"k":91,"pair":40365266.0,"B":467,"grid":39242973.5},{"k":92,"pair":44049160.0,"B":479,"grid":42825580.0},{"k":93,"pair":48035066.6,"B":487,"grid":46702037.4},{"k":94,"pair":52364091.1,"B":491,"grid":50912619.6},{"k":95,"pair":57044404.6,"B":499,"grid":55465035.6},{"k":96,"pair":62122847.4,"B":503,"grid":60405221.3},{"k":97,"pair":67620437.9,"B":509,"grid":65753649.6},{"k":98,"pair":73532118.7,"B":521,"grid":71505245.0},{"k":99,"pair":79949655.9,"B":523,"grid":77749392.7},{"k":100,"pair":86804239.8,"B":541,"grid":84419145.6}],"table2":[{"k":53,"Bnom":250,"B":241,"lb":835880},{"k":62,"Bnom":300,"B":293,"lb":2353597},{"k":70,"Bnom":350,"B":349,"lb":5456952},{"k":78,"Bnom":400,"B":397,"lb":11980453}],"increments":[{"k":26,"B":101,"bins":[[33.22,40,405,377.33],[40,50,135,126.19],[50,60,11,10.15]]},{"k":27,"B":103,"bins":[[33.22,40,518,499.01],[40,50,204,181.6],[50,60,24,16.3]]},{"k":28,"B":107,"bins":[[33.22,40,685,645.81],[40,50,255,255.21],[50,60,30,25.45]]},{"k":29,"B":109,"bins":[[33.22,40,852,831.94],[40,50,396,355.5],[50,60,33,39.21]]},{"k":30,"B":113,"bins":[[33.22,40,1019,1050.58],[40,50,459,484.54],[50,60,60,58.92]]},{"k":31,"B":127,"bins":[[33.22,40,1261,1256.18],[40,50,666,625.41],[50,60,87,83.8]]},{"k":32,"B":131,"bins":[[33.22,40,1546,1538.89],[40,50,775,821.19],[50,60,135,120.27]]},{"k":33,"B":137,"bins":[[33.22,40,1879,1852.29],[40,50,1088,1056.91],[50,60,161,168.64]]},{"k":34,"B":139,"bins":[[33.22,40,2282,2241.39],[40,50,1346,1362.1],[50,60,241,235.67]]},{"k":35,"B":149,"bins":[[33.22,40,2656,2616.77],[40,50,1730,1694.74],[50,60,342,317.85]]},{"k":36,"B":151,"bins":[[33.22,40,3219,3110.68],[40,50,2134,2136.54],[50,60,442,431.91]]},{"k":37,"B":157,"bins":[[33.22,40,3783,3625.32],[40,50,2643,2638.94],[50,60,588,574.2]]},{"k":38,"B":163,"bins":[[33.22,40,4193,4194.56],[40,50,3199,3227.94],[50,60,772,753.61]]},{"k":39,"B":167,"bins":[[33.22,40,4798,4853.29],[40,50,4075,3940.99],[50,60,1015,984.59]]},{"k":40,"B":173,"bins":[[33.22,40,5546,5548.87],[40,50,4773,4746.99],[50,60,1248,1266.33]]},{"k":41,"B":179,"bins":[[33.22,40,6251,6308.09],[40,50,5705,5678.19],[50,60,1663,1614.26]]},{"k":42,"B":181,"bins":[[33.22,40,7163,7218.62],[40,50,6836,6817.53],[50,60,2108,2058.75]]},{"k":43,"B":191,"bins":[[33.22,40,8095,8036.99],[40,50,8039,7968.34],[50,60,2454,2555.69]]},{"k":44,"B":193,"bins":[[33.22,40,9093,9102.54],[40,50,9388,9440.94],[50,60,3177,3203.56]]},{"k":45,"B":197,"bins":[[33.22,40,10111,10217.23],[40,50,10971,11078.4],[50,60,3900,3972.61]]},{"k":46,"B":199,"bins":[[33.22,40,11381,11490.07],[40,50,13065,13003.46],[50,60,4914,4917.73]]}],"tail":[{"k":25,"B":97,"n":{"1":1,"3":3,"10":8,"30":24,"100":101,"300":293,"1000":1018}},{"k":26,"B":101,"n":{"1":2,"3":3,"10":8,"30":30,"100":95,"300":313,"1000":1058}},{"k":27,"B":103,"n":{"1":4,"3":4,"10":8,"30":33,"100":110,"300":333,"1000":1036}},{"k":28,"B":107,"n":{"1":1,"3":4,"10":10,"30":34,"100":112,"300":316,"1000":1050}},{"k":29,"B":109,"n":{"1":3,"3":7,"10":16,"30":34,"100":109,"300":307,"1000":1066}},{"k":30,"B":113,"n":{"1":2,"3":5,"10":15,"30":38,"100":111,"300":316,"1000":1070}},{"k":31,"B":127,"n":{"1":1,"3":5,"10":16,"30":35,"100":100,"300":315,"1000":1022}},{"k":32,"B":131,"n":{"1":2,"3":5,"10":17,"30":43,"100":109,"300":332,"1000":1020}},{"k":33,"B":137,"n":{"1":2,"3":8,"10":17,"30":43,"100":112,"300":313,"1000":1035}},{"k":34,"B":139,"n":{"1":2,"3":9,"10":16,"30":45,"100":114,"300":314,"1000":1038}},{"k":35,"B":149,"n":{"1":1,"3":6,"10":17,"30":40,"100":121,"300":318,"1000":1052}},{"k":36,"B":151,"n":{"1":0,"3":2,"10":19,"30":39,"100":119,"300":307,"1000":1048}},{"k":37,"B":157,"n":{"1":2,"3":4,"10":14,"30":38,"100":114,"300":320,"1000":1044}},{"k":38,"B":163,"n":{"1":3,"3":6,"10":9,"30":40,"100":106,"300":333,"1000":1022}},{"k":39,"B":167,"n":{"1":2,"3":7,"10":14,"30":41,"100":108,"300":324,"1000":990}},{"k":40,"B":173,"n":{"1":2,"3":5,"10":18,"30":37,"100":114,"300":314,"1000":1001}},{"k":41,"B":179,"n":{"1":2,"3":4,"10":13,"30":31,"100":118,"300":312,"1000":1030}},{"k":42,"B":181,"n":{"1":3,"3":5,"10":15,"30":34,"100":119,"300":312,"1000":976}},{"k":43,"B":191,"n":{"1":1,"3":5,"10":12,"30":35,"100":107,"300":311,"1000":1004}},{"k":44,"B":193,"n":{"1":1,"3":3,"10":10,"30":37,"100":104,"300":313,"1000":965}},{"k":45,"B":197,"n":{"1":1,"3":3,"10":14,"30":37,"100":107,"300":332,"1000":975}},{"k":46,"B":199,"n":{"1":1,"3":5,"10":17,"30":33,"100":121,"300":335,"1000":1054}}],"largest":[{"k":25,"B":97,"q05":54.95,"q50":59.16,"q95":66.16,"list":63.06},{"k":26,"B":101,"q05":56.72,"q50":60.95,"q95":68.02,"list":63.06},{"k":27,"B":103,"q05":58.48,"q50":62.74,"q95":69.86,"list":74.03},{"k":28,"B":107,"q05":60.22,"q50":64.51,"q95":71.68,"list":74.03},{"k":29,"B":109,"q05":61.95,"q50":66.27,"q95":73.49,"list":74.03},{"k":30,"B":113,"q05":63.67,"q50":68.01,"q95":75.28,"list":74.03},{"k":31,"B":127,"q05":65.32,"q50":69.7,"q95":77.01,"list":74.03},{"k":32,"B":131,"q05":66.97,"q50":71.36,"q95":78.72,"list":74.03},{"k":33,"B":137,"q05":68.59,"q50":73.01,"q95":80.42,"list":76.72},{"k":34,"B":139,"q05":70.2,"q50":74.65,"q95":82.1,"list":76.72},{"k":35,"B":149,"q05":71.79,"q50":76.25,"q95":83.75,"list":76.72},{"k":36,"B":151,"q05":73.36,"q50":77.85,"q95":85.39,"list":76.72},{"k":37,"B":157,"q05":74.92,"q50":79.43,"q95":87.01,"list":84.49},{"k":38,"B":163,"q05":76.46,"q50":80.99,"q95":88.61,"list":84.49},{"k":39,"B":167,"q05":77.99,"q50":82.55,"q95":90.21,"list":84.49},{"k":40,"B":173,"q05":79.51,"q50":84.08,"q95":91.78,"list":89.14},{"k":41,"B":179,"q05":81.0,"q50":85.6,"q95":93.34,"list":89.14},{"k":42,"B":181,"q05":82.5,"q50":87.11,"q95":94.89,"list":89.14},{"k":43,"B":191,"q05":83.97,"q50":88.6,"q95":96.41,"list":89.14},{"k":44,"B":193,"q05":85.43,"q50":90.09,"q95":97.93,"list":89.14},{"k":45,"B":197,"q05":86.89,"q50":91.56,"q95":99.44,"list":90.51},{"k":46,"B":199,"q05":88.34,"q50":93.03,"q95":100.95,"list":94.19},{"k":47,"B":211,"q05":89.77,"q50":94.48,"q95":102.43,"known":94.19},{"k":48,"B":223,"q05":91.17,"q50":95.9,"q95":103.88,"known":94.19},{"k":49,"B":227,"q05":92.56,"q50":97.31,"q95":105.32,"known":94.19},{"k":50,"B":229,"q05":93.96,"q50":98.72,"q95":106.77,"known":98.06},{"k":51,"B":233,"q05":95.34,"q50":100.12,"q95":108.2,"known":98.06},{"k":52,"B":239,"q05":96.71,"q50":101.51,"q95":109.62,"known":101.05},{"k":53,"B":241,"q05":98.08,"q50":102.89,"q95":111.03,"known":101.87},{"k":54,"B":251,"q05":99.43,"q50":104.26,"q95":112.43,"known":102.22},{"k":55,"B":257,"q05":100.78,"q50":105.62,"q95":113.82,"known":112.1},{"k":56,"B":263,"q05":102.11,"q50":106.97,"q95":115.2,"known":112.1},{"k":57,"B":269,"q05":103.43,"q50":108.31,"q95":116.56,"known":112.1},{"k":58,"B":271,"q05":104.75,"q50":109.64,"q95":117.93,"known":112.1},{"k":59,"B":277,"q05":106.06,"q50":110.97,"q95":119.28,"known":112.1},{"k":60,"B":281,"q05":107.37,"q50":112.29,"q95":120.63,"known":116.16},{"k":61,"B":283,"q05":108.67,"q50":113.6,"q95":121.97,"known":116.16},{"k":62,"B":293,"q05":109.96,"q50":114.91,"q95":123.3,"known":116.16},{"k":63,"B":307,"q05":111.23,"q50":116.19,"q95":124.61,"known":116.16},{"k":64,"B":311,"q05":112.49,"q50":117.47,"q95":125.92,"known":119.43},{"k":65,"B":313,"q05":113.76,"q50":118.75,"q95":127.22,"known":119.43},{"k":66,"B":317,"q05":115.01,"q50":120.02,"q95":128.51,"known":119.43},{"k":67,"B":331,"q05":116.25,"q50":121.27,"q95":129.79,"known":128.25},{"k":68,"B":337,"q05":117.49,"q50":122.52,"q95":131.06,"known":128.25},{"k":69,"B":347,"q05":118.71,"q50":123.75,"q95":132.32,"known":128.25},{"k":70,"B":349,"q05":119.93,"q50":124.98,"q95":133.58,"known":128.25},{"k":71,"B":353,"q05":121.14,"q50":126.21,"q95":134.83,"known":128.25},{"k":72,"B":359,"q05":122.35,"q50":127.43,"q95":136.07,"known":128.25},{"k":73,"B":367,"q05":123.55,"q50":128.64,"q95":137.31,"known":128.99},{"k":74,"B":373,"q05":124.74,"q50":129.85,"q95":138.54,"known":128.99},{"k":75,"B":379,"q05":125.93,"q50":131.05,"q95":139.76,"known":128.99},{"k":76,"B":383,"q05":127.12,"q50":132.24,"q95":140.98,"known":139.65},{"k":77,"B":389,"q05":128.29,"q50":133.43,"q95":142.19,"known":139.65},{"k":78,"B":397,"q05":129.46,"q50":134.61,"q95":143.39,"known":139.65},{"k":79,"B":401,"q05":130.63,"q50":135.79,"q95":144.59,"known":139.65},{"k":80,"B":409,"q05":131.79,"q50":136.96,"q95":145.78,"known":139.65},{"k":81,"B":419,"q05":132.94,"q50":138.12,"q95":146.96,"known":139.65},{"k":82,"B":421,"q05":134.09,"q50":139.28,"q95":148.14,"known":139.65},{"k":83,"B":431,"q05":135.22,"q50":140.43,"q95":149.31,"known":139.65},{"k":84,"B":433,"q05":136.36,"q50":141.58,"q95":150.48,"known":144.1},{"k":85,"B":439,"q05":137.49,"q50":142.72,"q95":151.65,"known":144.1},{"k":86,"B":443,"q05":138.62,"q50":143.86,"q95":152.81,"known":144.1},{"k":87,"B":449,"q05":139.75,"q50":145.0,"q95":153.96,"known":144.1},{"k":88,"B":457,"q05":140.86,"q50":146.13,"q95":155.11,"known":146.17},{"k":89,"B":461,"q05":141.98,"q50":147.25,"q95":156.25,"known":146.17},{"k":90,"B":463,"q05":143.09,"q50":148.37,"q95":157.39,"known":146.17},{"k":91,"B":467,"q05":144.2,"q50":149.49,"q95":158.53,"known":149.23},{"k":92,"B":479,"q05":145.3,"q50":150.6,"q95":159.66,"known":149.23},{"k":93,"B":487,"q05":146.4,"q50":151.71,"q95":160.78,"known":149.23},{"k":94,"B":491,"q05":147.49,"q50":152.81,"q95":161.9,"known":149.23},{"k":95,"B":499,"q05":148.57,"q50":153.9,"q95":163.02,"known":156.97},{"k":96,"B":503,"q05":149.66,"q50":155.0,"q95":164.13,"known":156.97},{"k":97,"B":509,"q05":150.73,"q50":156.08,"q95":165.23,"known":156.97},{"k":98,"B":521,"q05":151.8,"q50":157.16,"q95":166.33,"known":156.97},{"k":99,"B":523,"q05":152.87,"q50":158.24,"q95":167.42,"known":156.97},{"k":100,"B":541,"q05":153.93,"q50":159.31,"q95":168.5,"known":156.97}],"lk_meanU":0.511};
+const NS = "http://www.w3.org/2000/svg";
+const tip = document.getElementById("tip");
+tip.style.position = "fixed";
+const fmt = v => v.toLocaleString("en-US", {maximumFractionDigits: 0});
+const f3 = v => v.toFixed(3);
+function el(name, attrs, parent) {
+  const e = document.createElementNS(NS, name);
+  for (const [k, v] of Object.entries(attrs || {})) e.setAttribute(k, v);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function showTip(ev, html) {
+  tip.innerHTML = html; tip.style.display = "block";
+  const w = tip.offsetWidth, x = ev.clientX + 14 + w > window.innerWidth ? ev.clientX - w - 14 : ev.clientX + 14;
+  tip.style.left = x + "px"; tip.style.top = (ev.clientY + 12) + "px";
+}
+function hideTip() { tip.style.display = "none"; }
+function hover(node, html) {
+  node.addEventListener("mousemove", ev => showTip(ev, html));
+  node.addEventListener("mouseleave", hideTip);
+  node.addEventListener("touchstart", ev => showTip(ev.touches[0], html), {passive: true});
+}
+function lin(d0, d1, r0, r1) { const f = v => r0 + (v - d0) / (d1 - d0) * (r1 - r0); f.d = [d0, d1]; return f; }
+function logs(d0, d1, r0, r1) { const f = v => r0 + (Math.log10(v) - Math.log10(d0)) / (Math.log10(d1) - Math.log10(d0)) * (r1 - r0); f.d = [d0, d1]; return f; }
+function frame(id, W, H, m) {
+  const host = document.getElementById(id); host.innerHTML = "";
+  const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, role: "img"}, host);
+  return {svg, x0: m.l, x1: W - m.r, y0: H - m.b, y1: m.t, W, H};
+}
+function yAxis(f, sc, ticks, label, fmtT) {
+  for (const t of ticks) {
+    const y = sc(t);
+    el("line", {x1: f.x0, x2: f.x1, y1: y, y2: y, class: "gridline"}, f.svg);
+    el("text", {x: f.x0 - 6, y: y + 4, "text-anchor": "end", class: "tick"}, f.svg).textContent = fmtT(t);
+  }
+  const t = el("text", {x: 12, y: (f.y0 + f.y1) / 2, class: "alabel", "text-anchor": "middle", transform: `rotate(-90 12 ${(f.y0 + f.y1) / 2})`}, f.svg);
+  t.textContent = label;
+}
+function xAxis(f, sc, ticks, label, fmtT) {
+  el("line", {x1: f.x0, x2: f.x1, y1: f.y0, y2: f.y0, class: "axis"}, f.svg);
+  for (const t of ticks) {
+    const x = sc(t);
+    el("line", {x1: x, x2: x, y1: f.y0, y2: f.y0 + 4, class: "axis"}, f.svg);
+    el("text", {x, y: f.y0 + 17, "text-anchor": "middle", class: "tick"}, f.svg).textContent = fmtT(t);
+  }
+  el("text", {x: (f.x0 + f.x1) / 2, y: f.H - 4, "text-anchor": "middle", class: "alabel"}, f.svg).textContent = label;
+}
+function path(pts) { return pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" "); }
+function legend(id, items) {
+  const h = document.getElementById(id); h.innerHTML = "";
+  for (const it of items) {
+    const s = document.createElement("span");
+    const sw = document.createElement("i"); sw.className = "sw " + (it.kind || "");
+    if (it.kind === "dot" && it.open) { sw.style.border = `2px solid ${it.color}`; sw.style.background = "transparent"; }
+    else sw.style.background = it.color;
+    if (it.dash) sw.style.background = `repeating-linear-gradient(90deg, ${it.color} 0 5px, transparent 5px 8px)`;
+    s.appendChild(sw); s.appendChild(document.createTextNode(it.label)); h.appendChild(s);
+  }
+}
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+function panel1() {
+  const f = frame("c1", 900, 360, {l: 64, r: 16, t: 12, b: 40});
+  const x = lin(60, 550, f.x0, f.x1), y = logs(3000, 1.2e8, f.y0, f.y1);
+  const sh = el("rect", {x: x(205), y: f.y1, width: f.x1 - x(205), height: f.y0 - f.y1, fill: css("--surface-2")}, f.svg);
+  yAxis(f, y, [1e4, 1e5, 1e6, 1e7, 1e8], "N(B)", v => v >= 1e6 ? (v / 1e6) + "M" : (v / 1e3) + "k");
+  xAxis(f, x, [100, 150, 200, 250, 300, 350, 400, 450, 500, 550], "B (largest allowed prime)", v => v);
+  el("text", {x: x(212), y: f.y1 + 14, class: "tick"}, f.svg).textContent = "model only: no complete lists";
+  const c = D.counts;
+  el("path", {d: path(c.filter(r => r.pair).map(r => [x(r.B), y(r.pair)])), fill: "none", stroke: "var(--s3)", "stroke-width": 2, "stroke-dasharray": "6 4"}, f.svg);
+  el("path", {d: path(c.filter(r => r.grid).map(r => [x(r.B), y(r.grid)])), fill: "none", stroke: "var(--s2)", "stroke-width": 2}, f.svg);
+  for (const r of c) {
+    const v = r.list ?? r.oeis; if (!v) continue;
+    const dot = el("circle", {cx: x(r.B), cy: y(v), r: 4.5, fill: "var(--s1)", stroke: "var(--surface)", "stroke-width": 2}, f.svg);
+    hover(el("circle", {cx: x(r.B), cy: y(v), r: 11, fill: "transparent"}, f.svg),
+      `B = ${r.B} (k = ${r.k})<br>data ${fmt(v)}${r.grid ? `<br>grid model ${fmt(r.grid)}<br>S_pair ${fmt(r.pair)}` : ""}`);
+  }
+  for (const t of D.table2) {
+    const X = x(t.B), Y = y(t.lb);
+    el("path", {d: `M${X} ${Y - 6} L${X + 6} ${Y + 5} L${X - 6} ${Y + 5} Z`, fill: "none", stroke: "var(--s1)", "stroke-width": 2}, f.svg);
+    const g = c.find(r => r.k === t.k);
+    hover(el("circle", {cx: X, cy: Y, r: 12, fill: "transparent"}, f.svg),
+      `B ≤ ${t.Bnom} (largest prime ${t.B})<br>found so far ${fmt(t.lb)} (lower bound)<br>grid model ${fmt(g.grid)}<br>found / model ${f3(t.lb / g.grid)}`);
+  }
+  legend("l1", [{label: "complete lists (OEIS A002071, 199-smooth list)", color: "var(--s1)", kind: "dot"},
+    {label: "pair model on a grid", color: "var(--s2)"}, {label: "S_pair (saddle point)", color: "var(--s3)", dash: true},
+    {label: "found so far, lower bound (arXiv 2509.17699)", color: "var(--s1)", kind: "dot", open: true}]);
+
+  const g = frame("c1r", 900, 220, {l: 64, r: 16, t: 10, b: 40});
+  const yr = lin(0.965, 1.02, g.y0, g.y1);
+  yAxis(g, yr, [0.97, 0.98, 0.99, 1.0, 1.01, 1.02], "data / model", v => v.toFixed(2));
+  xAxis(g, x, [100, 150, 200, 250, 300, 350, 400, 450, 500, 550], "B", v => v);
+  el("line", {x1: g.x0, x2: g.x1, y1: yr(1), y2: yr(1), stroke: "var(--axis)", "stroke-width": 1.5}, g.svg);
+  for (const r of c) {
+    const v = r.list ?? r.oeis; if (!v || !r.grid) continue;
+    for (const [m, col, open] of [[r.grid, "var(--s2)", false], [r.pair, "var(--s3)", false]]) {
+      el("circle", {cx: x(r.B), cy: yr(v / m), r: 4, fill: col, stroke: "var(--surface)", "stroke-width": 2}, g.svg);
+    }
+    hover(el("rect", {x: x(r.B) - 5, y: g.y1, width: 10, height: g.y0 - g.y1, fill: "transparent"}, g.svg),
+      `B = ${r.B}<br>data / grid ${f3(v / r.grid)}<br>data / S_pair ${f3(v / r.pair)}`);
+  }
+  for (const t of D.table2) {
+    const gr = c.find(r => r.k === t.k), X = x(t.B), Y = yr(t.lb / gr.grid);
+    el("path", {d: `M${X} ${Y - 6} L${X + 6} ${Y + 5} L${X - 6} ${Y + 5} Z`, fill: "none", stroke: "var(--s2)", "stroke-width": 2}, g.svg);
+    hover(el("circle", {cx: X, cy: Y, r: 12, fill: "transparent"}, g.svg), `B ≤ ${t.Bnom}: found / grid model ${f3(t.lb / gr.grid)} (lower bound)`);
+  }
+  el("text", {x: g.x0 + 6, y: g.y1 + 12, class: "tick"}, g.svg).textContent = "orange: data / grid model, aqua: data / S_pair, triangles: found so far / grid model";
+
+  const rows = c.filter(r => r.grid).map(r => `<tr><td>${r.k}</td><td>${r.B}</td><td>${r.list ?? r.oeis ?? "-"}</td><td>${fmt(r.grid)}</td><td>${fmt(r.pair)}</td></tr>`).join("");
+  document.getElementById("t1").innerHTML = `<table><tr><th>k</th><th>B</th><th>data</th><th>grid model</th><th>S_pair</th></tr>${rows}</table>`;
+}
+
+function panel2() {
+  const k = +document.getElementById("k2").value;
+  const row = D.increments.find(r => r.k === k);
+  document.getElementById("k2v").textContent = `k = ${k}, new prime ${row.B}`;
+  const f = frame("c2", 900, 300, {l: 64, r: 16, t: 12, b: 44});
+  const bins = row.bins, n = bins.length;
+  const bw = (f.x1 - f.x0) / n;
+  const maxv = Math.max(...bins.map(b => Math.max(b[2], b[3])));
+  const y = logs(0.3, Math.max(10, maxv * 1.6), f.y0, f.y1);
+  const ticks = [1, 10, 100, 1000, 10000].filter(t => t < maxv * 1.6);
+  yAxis(f, y, ticks, "new twins", v => fmt(v));
+  el("line", {x1: f.x0, x2: f.x1, y1: f.y0, y2: f.y0, class: "axis"}, f.svg);
+  bins.forEach((b, i) => {
+    const cx = f.x0 + bw * (i + 0.5);
+    el("text", {x: cx, y: f.y0 + 17, "text-anchor": "middle", class: "tick"}, f.svg).textContent = `${Math.round(b[0])}-${b[1]}`;
+    const top = y(Math.max(b[3], 0.3));
+    el("rect", {x: cx - bw * 0.28, y: top, width: bw * 0.56, height: Math.max(f.y0 - top, 0), rx: 4, fill: "var(--s2)", opacity: 0.75}, f.svg);
+    if (b[2] > 0) {
+      const s = Math.sqrt(b[2]);
+      el("line", {x1: cx, x2: cx, y1: y(b[2] + s), y2: y(Math.max(b[2] - s, 0.3)), stroke: "var(--s1)", "stroke-width": 2}, f.svg);
+      el("circle", {cx, cy: y(b[2]), r: 5, fill: "var(--s1)", stroke: "var(--surface)", "stroke-width": 2}, f.svg);
+    }
+    hover(el("rect", {x: cx - bw / 2, y: f.y1, width: bw, height: f.y0 - f.y1, fill: "transparent"}, f.svg),
+      `log₂ x in ${b[0].toFixed(1)}-${b[1]}<br>list ${b[2]}<br>model ${b[3].toFixed(1)}<br>list / model ${b[3] > 0 ? f3(b[2] / b[3]) : "-"}`);
+  });
+  el("text", {x: (f.x0 + f.x1) / 2, y: f.H - 4, "text-anchor": "middle", class: "alabel"}, f.svg).textContent = "log₂ x of the new twins (x ≥ 10¹⁰)";
+  legend("l2", [{label: "199-smooth list (±√N)", color: "var(--s1)", kind: "dot"}, {label: "pair model on a grid", color: "var(--s2)", kind: "box"}]);
+}
+
+// Poisson quantile; exp(-mu) underflows for large mu, so use the normal approximation there
+function poissonQ(mu, p) {
+  if (mu > 60) return Math.round(mu + (p > 0.5 ? 1.96 : -1.96) * Math.sqrt(mu));
+  let k = 0, t = Math.exp(-mu), c = t;
+  while (c < p) { k++; t *= mu / k; c += t; }
+  return k;
+}
+function panel3() {
+  const k = +document.getElementById("k3").value;
+  const row = D.tail.find(r => r.k === k);
+  document.getElementById("k3v").textContent = `k = ${k}, B = ${row.B}`;
+  const f = frame("c3", 900, 300, {l: 64, r: 16, t: 12, b: 44});
+  const ms = [1, 3, 10, 30, 100, 300, 1000];
+  const x = logs(0.7, 1500, f.x0, f.x1), y = lin(0, 3.2, f.y0, f.y1);
+  yAxis(f, y, [0, 0.5, 1, 1.5, 2, 2.5, 3], "found / expected", v => v.toFixed(1));
+  xAxis(f, x, ms, "m = twins the model expects above the level X_m", v => v);
+  const band = ms.map(m => [poissonQ(m, 0.025) / m, poissonQ(m, 0.975) / m]);
+  const pts = ms.map((m, i) => [x(m), y(Math.min(band[i][1], 3.2))]).concat(ms.map((m, i) => [x(m), y(band[i][0])]).reverse());
+  el("path", {d: path(pts) + " Z", fill: "var(--band)", stroke: "none"}, f.svg);
+  el("line", {x1: f.x0, x2: f.x1, y1: y(1), y2: y(1), stroke: "var(--axis)", "stroke-width": 1.5}, f.svg);
+  const pooled = ms.map(m => { const s = String(m); const a = D.tail.reduce((acc, r) => acc + r.n[s], 0); return a / (m * D.tail.length); });
+  el("path", {d: path(ms.map((m, i) => [x(m), y(pooled[i])])), fill: "none", stroke: "var(--s2)", "stroke-width": 2}, f.svg);
+  ms.forEach((m, i) => {
+    const v = row.n[String(m)] / m;
+    el("circle", {cx: x(m), cy: y(Math.min(v, 3.2)), r: 5, fill: "var(--s1)", stroke: "var(--surface)", "stroke-width": 2}, f.svg);
+    hover(el("circle", {cx: x(m), cy: y(Math.min(v, 3.2)), r: 13, fill: "transparent"}, f.svg),
+      `B = ${row.B}, m = ${m}<br>found ${row.n[String(m)]}, expected ${m}<br>ratio ${v.toFixed(2)}<br>mean over B = 97-199: ${pooled[i].toFixed(2)}`);
+  });
+  legend("l3", [{label: "this B", color: "var(--s1)", kind: "dot"}, {label: "mean over B = 97-199", color: "var(--s2)"}, {label: "95 % Poisson band for one B", color: "var(--band)", kind: "box"}]);
+}
+
+function panel4() {
+  const f = frame("c4", 900, 340, {l: 64, r: 16, t: 12, b: 40});
+  const L = D.largest;
+  const x = lin(90, 550, f.x0, f.x1), y = lin(45, 175, f.y0, f.y1);
+  el("rect", {x: x(205), y: f.y1, width: f.x1 - x(205), height: f.y0 - f.y1, fill: css("--surface-2")}, f.svg);
+  yAxis(f, y, [60, 80, 100, 120, 140, 160], "log₂ L(B)", v => v);
+  xAxis(f, x, [100, 150, 200, 250, 300, 350, 400, 450, 500, 550], "B", v => v);
+  const up = L.map(r => [x(r.B), y(r.q95)]), lo = L.map(r => [x(r.B), y(r.q05)]).reverse();
+  el("path", {d: path(up.concat(lo)) + " Z", fill: "var(--band2)", stroke: "none"}, f.svg);
+  el("path", {d: path(L.map(r => [x(r.B), y(r.q50)])), fill: "none", stroke: "var(--s2)", "stroke-width": 2}, f.svg);
+  for (const r of L) {
+    const v = r.list ?? r.known, open = r.known !== undefined;
+    el("circle", {cx: x(r.B), cy: y(v), r: 4.5, fill: open ? "var(--surface)" : "var(--s1)", stroke: open ? "var(--s1)" : "var(--surface)", "stroke-width": 2}, f.svg);
+    hover(el("circle", {cx: x(r.B), cy: y(v), r: 10, fill: "transparent"}, f.svg),
+      `B = ${r.B}<br>${open ? "largest known (lower bound)" : "largest on the complete list"}: 2^${v.toFixed(1)}<br>model median 2^${r.q50.toFixed(1)}, 5-95 %: ${r.q05.toFixed(1)}-${r.q95.toFixed(1)}`);
+  }
+  document.getElementById("mu").textContent = D.lk_meanU.toFixed(3);
+  legend("l4", [{label: "complete lists", color: "var(--s1)", kind: "dot"}, {label: "largest known (Zenodo 18234089)", color: "var(--s1)", kind: "dot", open: true},
+    {label: "model median", color: "var(--s2)"}, {label: "model 5-95 %", color: "var(--band2)", kind: "box"}]);
+}
+
+function all() { panel1(); panel2(); panel3(); panel4(); }
+document.getElementById("k2").addEventListener("input", panel2);
+document.getElementById("k3").addEventListener("input", panel3);
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", all);
+all();
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions, ideas and your own computations
+    url: https://github.com/Adriano7/math-findings/discussions
+    about: Use Discussions for open questions and results of your own, issues for errors in a card.

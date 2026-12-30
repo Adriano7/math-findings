@@ -1,0 +1,95 @@
+{
+ "haskell": {
+  "source": "Haskell wiki, Shootout/Partial sums, reference output",
+  "url": "https://wiki.haskell.org/Shootout/Partial_sums",
+  "N": 25000,
+  "value": "30.314520404",
+  "scan": 30.314520404066425,
+  "difference": 6.642467473830038e-11
+ },
+ "bigcompute": {
+  "source": "Flint Hills Series: Partial Sums to 10^10 with Spike Decomposition, bigcompute.science",
+  "url": "https://bigcompute.science/experiments/flint-hills-series/",
+  "date": "2026-03-29",
+  "code": "https://github.com/cahlen/idontknow/tree/52a9539da98fd88fbb93b876dce73fb243b0f1f8/scripts/experiments/flint-hills",
+  "accessed": "2026-10-15",
+  "values": {
+   "6": "30.31454612095634",
+   "7": "30.31454612095634",
+   "8": "30.31454612095634",
+   "9": "30.31454612261891",
+   "10": "30.31454612296317"
+  },
+  "checkpoints": [
+   {
+    "N": "1000000",
+    "published": "30.31454612095634",
+    "convergent_terms_removed": 10,
+    "corrected": "30.314539834830591421",
+    "scan": 30.31453940238829,
+    "corrected_minus_scan": 4.3244229994310327e-07
+   },
+   {
+    "N": "10000000",
+    "published": "30.31454612095634",
+    "convergent_terms_removed": 7,
+    "corrected": "30.314546103852032911",
+    "scan": 30.314545931231425,
+    "corrected_minus_scan": 1.726206077536767e-07
+   },
+   {
+    "N": "100000000",
+    "published": "30.31454612095634",
+    "convergent_terms_removed": 6,
+    "corrected": "30.314546112753485695",
+    "scan": 30.31454611275348,
+    "corrected_minus_scan": 6.2603928212306264e-15
+   },
+   {
+    "N": "1000000000",
+    "published": "30.31454612261891",
+    "convergent_terms_removed": 3,
+    "corrected": "30.314546121377220997",
+    "scan": 30.314546121377216,
+    "corrected_minus_scan": 5.170922366258576e-15
+   },
+   {
+    "N": "10000000000",
+    "published": "30.31454612296317",
+    "convergent_terms_removed": 0,
+    "corrected": "30.31454612296317",
+    "scan": 30.314546122963165,
+    "corrected_minus_scan": 5.024227912072093e-15
+   }
+  ]
+ },
+ "rounding": {
+  "exact_partial_sums": {
+   "10": "3.538718151674772616044248",
+   "100": "4.805693682088466260232473",
+   "1000": "30.1747901658768020709872",
+   "10000": "30.31451083301389551269817",
+   "100000": "30.31452086981983858026053"
+  },
+  "scan_minus_exact": {
+   "10": -6.644675616973761e-17,
+   "100": -7.8093622699122575e-16,
+   "1000": -1.996657836518032e-15,
+   "10000": -4.468068757033545e-15,
+   "100000": -4.732091672546854e-15
+  },
+  "S_1e10_scan_rounding_corrected": "30.31454612296316914424"
+ },
+ "A400905_budget": {
+  "difference_to_A400905": -1.1551195966860564e-14,
+  "scan_rounding": -4.168472527397648e-15,
+  "rest": -7.382723439462915e-15,
+  "outside_model_B_by_decade": {
+   "7": 1.7814128221848587e-10,
+   "8": 5.275570242085698e-12,
+   "9": 6.60654466976805e-13,
+   "10": 7.779869457807705e-14
+  },
+  "note": "rest = the part of decades 11-15 outside model B plus the cut at 10^15 (about 1.4e-15, far_terms_1e15_1e30 in lower_bound.json); outside_model_B_by_decade shows how that part shrinks per decade"
+ }
+}

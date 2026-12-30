@@ -1,0 +1,11 @@
+{
+ "source": "E. Mulder, B. Sterner, W. van Woerden, Large smooth twins from short lattice vectors, arXiv:2509.17699 v3 (2026-09-17), Table 2: Cumulative number of B-smooth twins found",
+ "status": "lower bounds: twins found so far, no completeness claim for these B",
+ "note": "B in the table is a bound, not a prime; k is the index of the largest prime <= B. In v1 the values for B = 350 and 400 are 5456953 and 11980459.",
+ "rows": [
+  {"B_nominal": 250, "k": 53, "p_k": 241, "found": 835880},
+  {"B_nominal": 300, "k": 62, "p_k": 293, "found": 2353597},
+  {"B_nominal": 350, "k": 70, "p_k": 349, "found": 5456952},
+  {"B_nominal": 400, "k": 78, "p_k": 397, "found": 11980453}
+ ]
+}

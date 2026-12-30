@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use these findings, data or code, please cite them as below. Each card also gives its own citation line."
+title: "math-findings: numerical findings and calibrations in number theory"
+type: dataset
+authors:
+  - family-names: Gadzina
+    given-names: Adrian
+    alias: Adriano7
+license:
+  - MIT
+  - CC-BY-4.0
+repository-code: "https://github.com/Adriano7/math-findings"
+url: "https://github.com/Adriano7/math-findings"
+version: "1.0"
+date-released: "2026-12-30"

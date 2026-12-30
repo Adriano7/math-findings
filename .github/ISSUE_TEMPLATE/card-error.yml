@@ -1,0 +1,39 @@
+name: Report an error in a card
+description: A number, a statement or a file in a card that is wrong or cannot be checked.
+labels: ["card error"]
+body:
+  - type: input
+    id: card
+    attributes:
+      label: Card
+      description: The card id, for example stormer-counts.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The version line of the card, for example 1.0 (2026-12-30).
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: File or section
+      description: The file (card.md, a JSON file, a script) and the section or key.
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What is wrong
+      description: Quote the text or value, and say what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: how
+    attributes:
+      label: How you checked
+      description: The command you ran, its output or hash, and the comparison with REPRODUCE.md or publish_verify.py.
+    validations:
+      required: false

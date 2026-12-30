@@ -1,0 +1,20 @@
+{
+  "upload_type": "dataset",
+  "title": "math-findings: numerical findings and calibrations in number theory",
+  "description": "<p>Numerical findings and calibrations in number theory, each published as a self-contained card: the claim, the evidence, open predictions, caveats, and the scripts, data and checksums needed to check it.</p><p>The work comes from a private research notebook run with AI agents (Claude) and directed by a non-specialist in mathematics. Nothing here is peer reviewed. Each card says what is proved, what is conditional, and what is only consistent with the data. The method and its limits are described in methods/working-protocol.md.</p>",
+  "creators": [
+    {"name": "Gadzina, Adrian"}
+  ],
+  "license": "cc-by-4.0",
+  "notes": "Code is under the MIT licence (LICENSE), text, visualizations and our data under CC BY 4.0 (LICENSE-CC-BY-4.0.txt). Content made by others keeps its own licence, listed in each card's NOTICE.md.",
+  "keywords": [
+    "number theory",
+    "smooth numbers",
+    "Størmer's problem",
+    "Flint Hills series",
+    "irrationality measure",
+    "computational mathematics",
+    "reproducibility"
+  ],
+  "access_right": "open"
+}
