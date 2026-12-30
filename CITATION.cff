@@ -13,4 +13,11 @@ repository-code: "https://github.com/Adriano7/math-findings"
 url: "https://github.com/Adriano7/math-findings"
 version: "1.0"
 date-released: "2026-12-30"
-doi: "10.5281/zenodo.25787929"
+doi: "10.5281/zenodo.25787928"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25787928"
+    description: "All versions (concept DOI); resolves to the latest release."
+  - type: doi
+    value: "10.5281/zenodo.25787929"
+    description: "Release v1.0."
