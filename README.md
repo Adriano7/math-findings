@@ -37,7 +37,7 @@ This checks every shipped file against `MANIFEST.sha256` and any external files 
 
 ## Errors and citation
 
-Found an error in a card? Open an issue with the template "Report an error in a card". Questions, ideas and your own computations (for example N(B) for B > 199) are welcome in Discussions. Each card has a version (`MAJOR.MINOR`, date of publication) and a "How to cite" line; `CITATION.cff` cites the repository as a whole. A new minor version changes only wording; a new major version changes a number, a data file or a script.
+Found an error in a card? Open an issue with the template "Report an error in a card". Questions, ideas and your own computations (for example N(B) for B > 199) are welcome in Discussions. Each card has a version (`MAJOR.MINOR`, date of publication) and a "How to cite" line; `CITATION.cff` cites the repository as a whole. Release v1.0 is archived on Zenodo: [doi:10.5281/zenodo.25787929](https://doi.org/10.5281/zenodo.25787929). A new minor version changes only wording; a new major version changes a number, a data file or a script.
 
 ## Licence
 
